@@ -1,44 +1,42 @@
 # DeployTrace
 
-DeployTrace is a MERN-based application monitoring and incident
-management platform that correlates service failures with
-recent deployments.
+DeployTrace is an application monitoring and incident management platform
+designed to help teams investigate service failures by bringing service
+health, deployment history, and incident context together.
 
-## Problem
+## Project summary
 
-When an application fails, developers often spend valuable time
-investigating what changed before the failure occurred.
+The planned platform monitors registered services, detects repeated health
+check failures, and helps investigate incidents alongside recent deployments.
+Deployment timing is intended to provide context, not prove causation.
 
-## Solution
+## Current status
 
-DeployTrace aims to bring service health monitoring, deployment
-history and incident management into a single dashboard.
+The project is under active development. The backend currently provides an
+Express API health endpoint at `GET /api/health` and connects to MongoDB at
+startup. The broader monitoring, deployment, incident, and frontend features
+are planned.
 
-## Planned Features
+## Technology
 
-- User authentication
-- Service management
-- Deployment tracking
-- Automated health checks
-- Automatic incident detection and recovery
-- Deployment and incident correlation
-- Incident investigation notes
-- Monitoring dashboard
-
-## Technology Stack
-
-- React.js
-- Node.js
-- Express.js
-- MongoDB
-- Mongoose
+- Node.js and Express
+- MongoDB and Mongoose
 - Zod
-- Vitest
-- Supertest
+- React frontend (planned)
 
-## Development Status
+## Run the backend
 
-Under active development.
+Configure `MONGODB_URI` and any other required environment variables in the
+repository-root `.env` file. Then run:
+
+```powershell
+cd server
+npm install
+npm run dev
+```
+
+The API listens on port `4000` by default. Check `http://localhost:4000/api/health`
+to verify it is responding.
 
 ## Documentation
 

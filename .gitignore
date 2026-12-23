@@ -15,6 +15,12 @@ coverage/
 playwright-report/
 test-results/
 
+# Generated application artifacts
+dist/
+client/dist/
+server/dist/
+demo-app/dist/
+
 # Logs
 logs/
 *.log
@@ -31,3 +37,6 @@ Thumbs.db
 # Temporary files
 .cache/
 *.tmp
+
+# Vite cache
+.vite/

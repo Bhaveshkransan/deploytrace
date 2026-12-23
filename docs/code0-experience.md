@@ -287,6 +287,11 @@ Code0 also identified an existing automated test covering
 the inclusive correlation window and nearby out-of-range
 timestamps.
 
+![Code0 reviewing deployment correlation and identifying additional test coverage opportunities](screenshots/code0-deployment-review.png)
+
+*Caption: Code0 reviewing deployment correlation and identifying additional
+test coverage opportunities.*
+
 ### Outcome
 
 The demonstrated workflow successfully associated a

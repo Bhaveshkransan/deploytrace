@@ -9,8 +9,8 @@ preserve the existing Code0 experience record without inventing activities.
 ## Branch and current phase
 
 - Branch: `feature/backend-setup`
-- Current phase: Phase 1 authentication verified; next is Phase 2 service
-  management.
+- Current phase: Phase 2 service management verified; next is Phase 3
+  deployment history.
 - MongoDB Compose service: `deploytrace-mongodb-1` (`mongo:8.0`), healthy on
   `127.0.0.1:27017`.
 
@@ -34,16 +34,26 @@ preserve the existing Code0 experience record without inventing activities.
   validation, bcrypt password hashing, signed seven-day HTTP-only JWT cookie
   sessions, authentication middleware, login rate limiting, and configured
   Origin checks for state-changing requests.
-- Authentication tests are guarded to use only the local `deploytrace_test`
-  database and clear only its User collection.
+- Authentication and service tests use guarded local-only
+  `deploytrace_auth_test` and `deploytrace_services_test` databases and clear
+  only their dedicated collections.
 - Upgraded Vitest after the dependency audit found vulnerable test-runner
   dependencies.
+- Added authenticated owner-scoped Service CRUD/list/check-history APIs,
+  unique owner/name/environment enforcement, bounded pagination and monitoring
+  state resets when a health URL changes.
+- Added Service and HealthCheck models with service/check indexes and seven-day
+  HealthCheck TTL.
+- Added SSRF protection for HTTP(S)-only URLs, credential rejection,
+  IPv4/IPv6 special-range blocking, DNS answer-set validation, IP-pinned
+  requests, no redirects, bounded DNS/HTTP timeouts, response-body discard,
+  and the exact loopback demo endpoint exception.
 
 ## Verification
 
 Run from `server/`:
 
-- `npm test` — 3 files, 15 tests passed (8 foundation, 7 authentication).
+- `npm test` — 5 files, 29 tests passed.
 - `npm run lint` — passed.
 - `npm run format:check` — passed.
 - `npm audit` — zero vulnerabilities after the Vitest upgrade.
@@ -57,22 +67,24 @@ Run from repository root:
 
 The API endpoints were checked with `curl.exe` against localhost. A Node
 process already owned port 4000 before the endpoint checks; it was not stopped.
-Authentication tests exercised registration, normalized/duplicate email,
-invalid input, login failures, HTTP-only cookies, `/me`, logout and rejection
-of a missing request origin.
+Authentication tests use `deploytrace_auth_test`; service tests use
+`deploytrace_services_test`. Both are local-only guarded test databases and
+clear only their dedicated collections. Service and SSRF tests use injected
+DNS answers; a redirect test uses an ephemeral loopback listener allowed only
+through the exact configured demo exception.
 
 ## Pending work
 
-1. Commit and push verified Phase 1 changes.
-2. Implement owned services and SSRF-safe health URL validation.
-3. Implement deployment history, monitoring scheduler, state transitions,
+1. Commit and push verified Phase 2 changes.
+2. Implement deployment history.
+3. Implement monitoring scheduler, state transitions,
    automatic/manual incidents, correlation and dashboard statistics.
 4. Implement isolated local demo service.
 5. Implement React frontend and tests.
 6. Add CI, complete documentation, run the end-to-end workflow, and update
    this checkpoint after each phase.
 
-## Files changed in Phase 0
+## Files changed
 
 Root: `.env.example`, `compose.yaml`, `README.md`, `docs/architecture.md`,
 `docs/IMPLEMENTATION_STATUS.md`.
@@ -85,22 +97,26 @@ Backend: `server/package.json`, `server/package-lock.json`,
 Phase 1 adds `server/src/models/User.js`, auth validators/services/controllers/
 routes, authentication/CSRF/body-validation middleware, and guarded auth tests.
 
+Phase 2 adds Service and HealthCheck models, service validators/controller/
+service/routes, SSRF-safe URL utilities, and guarded ownership/SSRF tests.
+
 ## Failures and limitations
 
 - Initial Prettier check failed on new backend files; formatting was applied
   and the check then passed.
-- Authentication implementation and tests pass.
-- Service management and all later assessment features are not implemented.
+- Authentication and service/SSRF implementations and tests pass.
+- Deployments, monitoring scheduler, incidents, statistics, demo process and
+  frontend are not implemented yet.
 - No PR is currently listed. Do not claim a PR or CI result until verified.
 
 ## Latest commits and next operation
 
 - `5b5e1ec feat: establish DeployTrace backend foundation`
 - `376c7cf feat: add cookie-based authentication`
-- Both commits are on the current local feature branch; push is the next
-  operation.
-- Next implementation: Phase 2 service management with ownership and
-  SSRF-resistant health URL handling.
+- `4064396 docs: checkpoint authentication milestone`
+- These Phase 1 commits are pushed. Phase 2 changes are not yet committed.
+- Next operation: commit and push Phase 2, then implement Phase 3 deployment
+  history.
 
 ## Environment assumptions and decisions
 

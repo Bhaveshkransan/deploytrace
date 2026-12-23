@@ -16,7 +16,7 @@ const validUser = {
   password: 'correct horse battery staple',
 };
 
-beforeAll(connectToTestDatabase);
+beforeAll(() => connectToTestDatabase('deploytrace_auth_test'));
 beforeEach(() => clearTestUsers(User));
 afterAll(async () => {
   await mongoose.disconnect();

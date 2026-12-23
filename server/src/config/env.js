@@ -32,6 +32,11 @@ export const environmentSchema = z.object({
     .enum(['true', 'false'])
     .transform((value) => value === 'true')
     .default('false'),
+  ENABLE_LOCAL_DEMO: z
+    .enum(['true', 'false'])
+    .transform((value) => value === 'true')
+    .default('false'),
+  LOCAL_DEMO_HEALTH_URL: z.string().url().optional(),
 });
 
 export function parseEnvironment(environment = process.env) {

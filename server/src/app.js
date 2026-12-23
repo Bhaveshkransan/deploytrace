@@ -9,6 +9,7 @@ import { csrfProtection } from './middleware/csrfProtection.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { requestLogger } from './middleware/requestLogger.js';
 import healthRoutes from './routes/health.js';
+import serviceRoutes from './routes/services.js';
 
 export function createApp({
   clientUrl = process.env.CLIENT_URL ?? false,
@@ -26,6 +27,7 @@ export function createApp({
   app.use('/api', csrfProtection);
   app.use('/api', healthRoutes);
   app.use('/api/auth', authRoutes);
+  app.use('/api/services', serviceRoutes);
   app.use(notFoundHandler);
   app.use(errorHandler);
 

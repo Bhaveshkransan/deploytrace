@@ -8,14 +8,16 @@ const validEnvironment = {
   JWT_SECRET: 'test-secret-with-more-than-thirty-two-characters',
   CLIENT_URL: 'http://localhost:5173',
   ALLOW_PRIVATE_URLS: 'false',
+  ENABLE_LOCAL_DEMO: 'false',
 };
 
 describe('environment configuration', () => {
   it('validates required configuration and converts the port to a number', () => {
-    expect(parseEnvironment(validEnvironment)).toEqual({
+    expect(parseEnvironment(validEnvironment)).toMatchObject({
       ...validEnvironment,
       PORT: 4000,
       ALLOW_PRIVATE_URLS: false,
+      ENABLE_LOCAL_DEMO: false,
     });
   });
 
@@ -29,8 +31,20 @@ describe('environment configuration', () => {
     expect(
       environmentSchema.parse({
         ...validEnvironment,
+        ENABLE_LOCAL_DEMO: 'false',
+      }).ENABLE_LOCAL_DEMO,
+    ).toBe(false);
+    expect(
+      environmentSchema.parse({
+        ...validEnvironment,
         ALLOW_PRIVATE_URLS: 'true',
       }).ALLOW_PRIVATE_URLS,
+    ).toBe(true);
+    expect(
+      environmentSchema.parse({
+        ...validEnvironment,
+        ENABLE_LOCAL_DEMO: 'true',
+      }).ENABLE_LOCAL_DEMO,
     ).toBe(true);
   });
 

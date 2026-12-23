@@ -39,7 +39,7 @@ Install dependencies and run the backend from a second terminal:
 
 ```powershell
 Set-Location server
-npm install
+npm ci
 npm run dev
 ```
 
@@ -56,6 +56,13 @@ npm run format:check
 - `GET http://localhost:4000/api/health` reports API process health.
 - `GET http://localhost:4000/api/ready` pings MongoDB and returns HTTP 200
   only when the database is ready; otherwise it returns HTTP 503.
+- `POST /api/auth/register`, `POST /api/auth/login`,
+  `POST /api/auth/logout`, and `GET /api/auth/me` provide cookie-based
+  authentication. Browser requests that change data must send the configured
+  client `Origin`; clients must preserve the HTTP-only session cookie.
+- `GET/POST /api/services`, `GET/PATCH/DELETE /api/services/:id`, and
+  `GET /api/services/:id/checks` manage authenticated, owner-scoped services.
+  Lists are paginated and capped.
 
 ## Implemented and planned
 
@@ -64,11 +71,17 @@ configuration, Express security/CORS/error middleware, startup and graceful
 shutdown, health/readiness endpoints, and cookie-based registration, login,
 logout, and current-user APIs. Passwords are bcrypt-hashed, sessions use
 signed HTTP-only cookies, and unsafe requests are restricted to the configured
-frontend origin.
+frontend origin. Authenticated users can create, list, update, inspect and
+delete monitored services; service history and counters start in `unknown`
+state until the monitoring scheduler is implemented. Health URL validation
+blocks non-public, reserved and private destinations; the only private
+exception is an exact loopback demo URL when `ENABLE_LOCAL_DEMO=true` and
+`LOCAL_DEMO_HEALTH_URL` explicitly matches it.
 
-Planned: service registration and monitoring, scheduled health checks,
-deployment and incident APIs, 24-hour deployment correlation, and frontend
-workflows. The health/readiness checks do not yet monitor registered services.
+Planned: deployment APIs, scheduled health checks and automatic incident
+detection/recovery, 24-hour deployment correlation, incident workflows, the
+local demo process and frontend. Service readiness is not yet monitored
+automatically.
 
 See [architecture](docs/architecture.md) and
 [Code0 Development Experience](docs/code0-experience.md).

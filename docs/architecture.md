@@ -25,8 +25,18 @@ module, validated with Zod, and excluded from Git.
   origin with credentials, and unsafe API requests require that origin.
 - `User` records have a normalized unique email and exclude password hashes
   from default queries and API responses.
-- `tests/` contains Vitest/Supertest tests. Authentication tests use only the
-  guarded local `deploytrace_test` database; health and readiness tests inject
+- `Service` records are scoped to an owner and uniquely indexed by owner,
+  name and environment. Service APIs require authentication, validate IDs and
+  paginate lists/check history.
+- Health URL resolution rejects any host with a private, reserved, loopback,
+  link-local or otherwise non-global answer. Requests pin the HTTP connection
+  to the validated IP, do not follow redirects, have a bounded timeout, and
+  discard response bodies. The sole private-network exception is the exact
+  configured loopback demo endpoint while local demo mode is enabled.
+- `HealthCheck` records are indexed by service and check time and expire after
+  seven days. The scheduler that produces these records is not yet implemented.
+- `tests/` contains Vitest/Supertest tests. Authentication and service tests
+  use guarded, local-only test databases; health/readiness tests inject
   database outcomes.
 
 ## Planned capabilities
@@ -34,7 +44,7 @@ module, validated with Zod, and excluded from Git.
 The following components are not implemented yet:
 
 - React frontend
-- Service, Deployment, Incident, and HealthCheck persistence models
+- Deployment and Incident persistence models
 - Service health-check scheduling and incident detection
 - Deployment history and 24-hour incident/deployment context
 

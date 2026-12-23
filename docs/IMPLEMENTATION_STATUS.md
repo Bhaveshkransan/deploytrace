@@ -95,10 +95,12 @@ routes, authentication/CSRF/body-validation middleware, and guarded auth tests.
 
 ## Latest commits and next operation
 
-- Latest known commit: `5b5e1ec feat: establish DeployTrace backend foundation`
-  (pushed); Phase 1 changes are not yet committed.
-- Next operation: review, commit and push Phase 1 on
-  `feature/backend-setup`, then implement Phase 2 services.
+- `5b5e1ec feat: establish DeployTrace backend foundation`
+- `376c7cf feat: add cookie-based authentication`
+- Both commits are on the current local feature branch; push is the next
+  operation.
+- Next implementation: Phase 2 service management with ownership and
+  SSRF-resistant health URL handling.
 
 ## Environment assumptions and decisions
 

@@ -58,7 +58,9 @@ describe('health URL SSRF protection', () => {
       resolveSafeHealthUrl('file:///etc/passwd'),
     ).rejects.toMatchObject({ code: 'INVALID_HEALTH_URL' });
     await expect(
-      resolveSafeHealthUrl('http://127.0.0.1:5001/health'),
+      resolveSafeHealthUrl('http://127.0.0.1:5001/health', {
+        environment: environment(),
+      }),
     ).rejects.toMatchObject({ code: 'BLOCKED_HEALTH_URL' });
   });
 

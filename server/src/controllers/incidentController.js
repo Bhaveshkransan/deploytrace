@@ -114,6 +114,7 @@ export async function addIncidentNoteController(req, res) {
       req.user._id,
       req.validatedBody.message,
     );
+    await updated.populate('notes.authorId', 'name');
     return res.status(201).json({
       data: {
         note: updated.notes.at(-1),

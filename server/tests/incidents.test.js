@@ -144,7 +144,10 @@ describe('incident management', () => {
       .send({ message: 'Compared latency against the last deploy.' })
       .expect(201);
     expect(note.body.data.note).toMatchObject({
-      authorId: String(owner._id),
+      authorId: {
+        _id: String(owner._id),
+        name: owner.name,
+      },
       message: 'Compared latency against the last deploy.',
     });
   });

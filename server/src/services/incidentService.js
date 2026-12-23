@@ -105,7 +105,10 @@ export async function findOwnedIncident(ownerId, incidentId) {
       'The incident ID is invalid.',
     );
   }
-  const incident = await Incident.findById(incidentId);
+  const incident = await Incident.findById(incidentId).populate(
+    'notes.authorId',
+    'name',
+  );
   if (!incident) {
     throw new IncidentRequestError(
       404,

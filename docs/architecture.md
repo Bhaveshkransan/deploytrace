@@ -1,50 +1,36 @@
 # DeployTrace Architecture
 
-## Overview
+## Current Phase 0 implementation
 
-DeployTrace uses a client-server architecture with a React
-frontend, Express REST API and MongoDB database.
+DeployTrace currently consists of an Express API in `server/` and a local
+MongoDB 8.0 service defined by the repository-root `compose.yaml`. The
+database uses a named volume and is published only on the host loopback
+interface. The root `.env` is loaded relative to the backend configuration
+module, validated with Zod, and excluded from Git.
 
-## Frontend
+### Backend request flow
 
-The React application provides interfaces for authentication,
-service management, deployment history and incident investigation.
+- `src/app.js` configures Express, Helmet, CORS, JSON limits, request logging,
+  API routes, and centralized 404/error responses. Importing it does not start
+  the HTTP server or connect to MongoDB.
+- `src/server.js` validates configuration, connects to MongoDB, starts the
+  listener, and handles SIGINT/SIGTERM shutdown.
+- `src/config/database.js` manages the Mongoose connection and bounded database
+  readiness ping.
+- `GET /api/health` reports API process health. `GET /api/ready` verifies the
+  MongoDB connection and ping.
+- `tests/` contains Vitest/Supertest tests that inject readiness outcomes and
+  do not rely on an external database.
 
-## Backend
+## Planned capabilities
 
-The Express application separates responsibilities into:
+The following components are not implemented yet:
 
-- Routes
-- Controllers
-- Services
-- Models
-- Middleware
-- Validators
-- Background jobs
+- React frontend and authentication
+- User, Service, Deployment, Incident, and HealthCheck persistence models
+- Service health-check scheduling and incident detection
+- Deployment history and 24-hour incident/deployment context
 
-## Planned Data Models
-
-- User
-- Service
-- Deployment
-- Incident
-- HealthCheck
-
-## Monitoring Design
-
-A background job periodically checks registered services.
-
-Three consecutive failures trigger an automatic incident.
-Two consecutive successful checks resolve an automatic incident.
-
-## Deployment Correlation
-
-Deployments from the 24 hours preceding the first failure
-are displayed during incident investigation.
-
-Temporal correlation provides investigation context and
-does not establish causation.
-
-## Status
-
-Proposed architecture. Implementation and validation in progress.
+Planned monitoring behavior is to create an incident after repeated failed
+checks and resolve it after successful checks. Deployment timing will provide
+investigation context, not establish causation.

@@ -1,44 +1,72 @@
 # DeployTrace
 
-DeployTrace is an application monitoring and incident management platform
-designed to help teams investigate service failures by bringing service
-health, deployment history, and incident context together.
+DeployTrace is a service monitoring and incident investigation application.
+This repository is currently completing Phase 0: local infrastructure and the
+backend foundation.
 
-## Project summary
+## Prerequisites
 
-The planned platform monitors registered services, detects repeated health
-check failures, and helps investigate incidents alongside recent deployments.
-Deployment timing is intended to provide context, not prove causation.
+- Node.js 20.19 or newer and npm
+- Docker Desktop running with Docker Compose v2
+- Git
 
-## Current status
+## Local setup
 
-The project is under active development. The backend currently provides an
-Express API health endpoint at `GET /api/health` and connects to MongoDB at
-startup. The broader monitoring, deployment, incident, and frontend features
-are planned.
-
-## Technology
-
-- Node.js and Express
-- MongoDB and Mongoose
-- Zod
-- React frontend (planned)
-
-## Run the backend
-
-Configure `MONGODB_URI` and any other required environment variables in the
-repository-root `.env` file. Then run:
+From the repository root, create the ignored environment file if it does not
+already exist:
 
 ```powershell
-cd server
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+node -e "console.log(require('node:crypto').randomBytes(64).toString('hex'))"
+```
+
+Set `JWT_SECRET` in `.env` to the generated value. The local MongoDB URI is
+`mongodb://127.0.0.1:27017/deploytrace`. Do not commit `.env`.
+
+Start MongoDB from the repository root:
+
+```powershell
+docker compose config --quiet
+docker compose up -d
+docker compose ps
+```
+
+MongoDB 8.0 is bound to loopback only and stores data in the persistent
+`mongodb_data` named volume. To use a different local host port, set
+`MONGODB_PORT` in `.env` and update `MONGODB_URI` to match.
+
+Install dependencies and run the backend from a second terminal:
+
+```powershell
+Set-Location server
 npm install
 npm run dev
 ```
 
-The API listens on port `4000` by default. Check `http://localhost:4000/api/health`
-to verify it is responding.
+Run automated checks from `server`:
 
-## Documentation
+```powershell
+npm test
+npm run lint
+npm run format:check
+```
 
-- [Architecture](docs/architecture.md)
-- [Code0 Development Experience](docs/code0-experience.md)
+## API endpoints
+
+- `GET http://localhost:4000/api/health` reports API process health.
+- `GET http://localhost:4000/api/ready` pings MongoDB and returns HTTP 200
+  only when the database is ready; otherwise it returns HTTP 503.
+
+## Implemented and planned
+
+Implemented: local MongoDB Compose configuration, validated environment
+configuration, Express security/CORS/error middleware, startup and graceful
+shutdown, health/readiness endpoints, and isolated backend tests.
+
+Planned: user authentication, service registration and monitoring, scheduled
+health checks, deployment and incident APIs, 24-hour deployment correlation,
+and frontend workflows. The current health/readiness checks do not monitor any
+registered services.
+
+See [architecture](docs/architecture.md) and
+[Code0 Development Experience](docs/code0-experience.md).

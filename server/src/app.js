@@ -1,19 +1,29 @@
 import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { checkDatabaseReadiness } from './config/database.js';
+import './config/env.js';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { requestLogger } from './middleware/requestLogger.js';
+import healthRoutes from './routes/health.js';
 
-const app = express();
+export function createApp({
+  clientUrl = process.env.CLIENT_URL ?? false,
+  databaseReadiness = checkDatabaseReadiness,
+} = {}) {
+  const app = express();
 
-app.disable('x-powered-by');
+  app.disable('x-powered-by');
+  app.use(helmet());
+  app.use(cors({ origin: clientUrl }));
+  app.use(express.json({ limit: '16kb' }));
+  app.use(requestLogger);
+  app.locals.checkDatabaseReadiness = databaseReadiness;
+  app.use('/api', healthRoutes);
+  app.use(notFoundHandler);
+  app.use(errorHandler);
 
-app.use(express.json({ limit: '16kb' }));
+  return app;
+}
 
-app.get('/api/health', (req, res) => {
-  res.status(200).json({
-    data: {
-      status: 'ok',
-      service: 'deploytrace-api',
-      timestamp: new Date().toISOString(),
-    },
-  });
-});
-
-export default app;
+export default createApp();

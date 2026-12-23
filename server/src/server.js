@@ -1,35 +1,68 @@
-import app from './app.js';
-import dotenv from 'dotenv';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
+import app from './app.js';
+import { connectToDatabase } from './config/database.js';
+import { parseEnvironment } from './config/env.js';
 
-dotenv.config({ path: new URL('../../.env', import.meta.url) });
+export async function startServer() {
+  let server;
 
-const PORT = process.env.PORT || 4000;
+  try {
+    const config = parseEnvironment();
+    await connectToDatabase(config.MONGODB_URI);
+    server = await new Promise((resolveServer, reject) => {
+      const listeningServer = app.listen(config.PORT, () =>
+        resolveServer(listeningServer),
+      );
+      listeningServer.once('error', reject);
+    });
 
-async function startServer() {
-  const mongoUri = process.env.MONGODB_URI;
+    console.info(`DeployTrace API listening on port ${config.PORT}.`);
 
-  if (!mongoUri) {
-    throw new Error('MONGODB_URI is missing from .env');
-  }
+    let shuttingDown = false;
+    const shutdown = (signal) => {
+      if (shuttingDown) return;
+      shuttingDown = true;
+      console.info(`Received ${signal}; shutting down.`);
 
-  await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 10000 });
-  console.log('MongoDB connected');
+      const forceClose = setTimeout(() => server.closeAllConnections(), 10000);
+      forceClose.unref();
+      server.close(async (error) => {
+        clearTimeout(forceClose);
+        try {
+          await mongoose.disconnect();
+        } catch {
+          console.error('Database disconnect failed during shutdown.');
+          process.exitCode = 1;
+        }
+        if (error) {
+          console.error('HTTP server shutdown failed.');
+          process.exitCode = 1;
+        }
+      });
+    };
 
-  app.listen(PORT, (error) => {
-    if (error) {
-      console.error('Server failed to start:', error.message);
-      process.exit(1);
+    process.once('SIGINT', () => shutdown('SIGINT'));
+    process.once('SIGTERM', () => shutdown('SIGTERM'));
+    return server;
+  } catch {
+    console.error(
+      'DeployTrace API startup failed. Check environment configuration and MongoDB availability.',
+    );
+    try {
+      await mongoose.disconnect();
+    } catch {
+      console.error('Database cleanup failed after startup failure.');
     }
-    console.log(`Server running on http://localhost:${PORT}`);
-  });
+    process.exitCode = 1;
+    return undefined;
+  }
 }
 
-startServer().catch((error) => {
-  if (error instanceof mongoose.mongo.MongoServerError) {
-    console.error('MongoDB authentication failed:', error.message);
-  } else {
-    console.error('Server failed to start:', error.message);
-  }
-  process.exit(1);
-});
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  await startServer();
+}

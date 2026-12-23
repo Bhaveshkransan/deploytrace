@@ -1,8 +1,8 @@
 # DeployTrace
 
 DeployTrace is a service monitoring and incident investigation application.
-The current implementation includes local infrastructure, a secure API,
-scheduled health monitoring, incident workflows, and deployment history.
+It includes a secure API, scheduled health monitoring, incident workflows,
+deployment correlation, a local demonstration service, and a React dashboard.
 
 ## Prerequisites
 
@@ -35,7 +35,15 @@ MongoDB 8.0 is bound to loopback only and stores data in the persistent
 `mongodb_data` named volume. To use a different local host port, set
 `MONGODB_PORT` in `.env` and update `MONGODB_URI` to match.
 
-Install dependencies and run the backend from a second terminal:
+Install and start the demo service from a terminal:
+
+```powershell
+Set-Location demo-app
+npm ci
+npm run dev
+```
+
+Install and start the API in a second terminal:
 
 ```powershell
 Set-Location server
@@ -43,12 +51,45 @@ npm ci
 npm run dev
 ```
 
-Run automated checks from `server`:
+Install and start the dashboard in a third terminal:
+
+```powershell
+Set-Location client
+npm ci
+npm run dev
+```
+
+Open `http://localhost:5173`. Vite binds to loopback; the configured browser
+origin is `http://localhost:5173`. The API reads the root `.env`. For a fresh
+checkout, set `ENABLE_LOCAL_DEMO=true` and keep
+`LOCAL_DEMO_HEALTH_URL=http://127.0.0.1:5001/health` to allow exactly the
+loopback demo health endpoint. Private destinations remain blocked otherwise.
+The development `.env` in this workspace is already configured for these
+values. Do not commit it.
+
+Run backend checks from `server`:
 
 ```powershell
 npm test
 npm run lint
 npm run format:check
+npm audit
+```
+
+Run frontend checks from `client`:
+
+```powershell
+npm test
+npm run lint
+npm run format:check
+npm run build
+npm audit
+```
+
+Run demo service checks from `demo-app`:
+
+```powershell
+npm test
 ```
 
 ## API endpoints
@@ -77,22 +118,37 @@ npm run format:check
 - Incident details include deployments from the 24 hours before the first
   recorded failure. This timing is investigation context, not proof that a
   deployment caused an outage.
+- The React dashboard supports registration/login, service registration and
+  history, deployment records, incident creation and status updates, notes,
+  and workspace statistics. Session cookies are sent with credentialed API
+  requests.
+
+To demonstrate an outage, stop the demo service and restart it with
+`$env:DEMO_HEALTH_STATUS='unhealthy'; npm start` from `demo-app`. After three
+failed checks, the API opens an automatic incident. Restart the demo service
+without that variable to return it to healthy; two successful checks resolve
+the automatic incident.
 
 ## Implemented and planned
 
 Implemented: local MongoDB Compose configuration; validated environment;
 Express security, CORS, error middleware, graceful startup and shutdown;
 health/readiness endpoints; cookie-based authentication; owner-scoped service,
-deployment, incident, and statistics APIs; and scheduled health checks.
+deployment, incident, and statistics APIs; scheduled health checks; the
+loopback-only demo service; and the React dashboard.
 Passwords are bcrypt-hashed, sessions use signed HTTP-only cookies, and unsafe
 requests are restricted to the configured frontend origin. Health URL
 validation blocks non-public, reserved, and private destinations; the only
 private exception is an exact loopback demo URL when
 `ENABLE_LOCAL_DEMO=true` and `LOCAL_DEMO_HEALTH_URL` explicitly matches it.
 
-Planned: isolated local demo service, React frontend, browser-level workflow
-tests, and continuous integration. The API is implemented and tested; the
-interactive web application is not yet available.
+Current limitations: deployments are entered manually (no CI-provider
+integration); the monitoring policy uses three consecutive failures to open an
+incident and two consecutive successes to resolve automatic incidents;
+service deletion and history cleanup use separate standalone MongoDB
+operations; and the application has no multi-user workspace roles or
+notifications. Browser-level end-to-end automation and continuous integration
+are planned.
 
 See [architecture](docs/architecture.md) and
 [Code0 Development Experience](docs/code0-experience.md).

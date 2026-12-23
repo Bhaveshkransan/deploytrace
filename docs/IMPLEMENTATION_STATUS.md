@@ -1,86 +1,76 @@
 # DeployTrace Implementation Checkpoint
 
-## Project and branch
+## Current state
 
-- Repository: `Bhaveshkransan/deploytrace`
 - Branch: `feature/backend-setup`
-- Current milestone: backend monitoring and incident APIs complete; local demo
-  service and frontend remain.
-- MongoDB Compose service uses `mongo:8.0`, loopback-only port binding, and a
-  persistent named volume. Preserve the existing volume.
+- Latest pushed commit: `6948805 feat: add monitoring and incident management`
+- Phases 0–6 (backend foundation, auth, services, deployments, monitoring,
+  incidents, statistics) are implemented. The local demo service, React
+  dashboard, and Playwright workflow are present in the worktree but have not
+  been committed.
+- No GitHub Actions workflow or pull request is present. GitHub CLI was not
+  authenticated when checked.
 
-## Completed
+## Completed backend
 
-- Phase 0: local MongoDB Compose setup, Zod environment validation, Express
-  foundation, health/readiness endpoints, security middleware, tests, and
-  local setup documentation.
-- Phase 1: normalized users, bcrypt password hashing, signed HTTP-only JWT
-  cookies, authentication middleware, login rate limiting, and Origin-based
-  CSRF protection.
-- Phase 2: owner-scoped service CRUD, pagination, health-check history, strict
-  public-address validation, DNS answer screening, IP-pinned requests,
-  redirect denial, and bounded timeouts.
-- Phase 3: owner-scoped deployment create/list endpoints, metadata validation,
-  newest-first pagination, and service deletion cleanup.
-- Phase 4: bounded-concurrency monitoring scheduler, persisted health checks,
-  service state transitions, and automatic incident creation/recovery.
-- Phase 5: manual and automatic incident models, owner-scoped incident list,
-  detail, status and note workflows, active-incident uniqueness, and
-  deployment context for the 24 hours preceding first failure.
-- Phase 6: owner-scoped dashboard statistics for service state, active
-  incidents, recent deployments, and average resolved-incident duration.
+- Local MongoDB 8.0 Compose service, persistent named volume, loopback-only
+  port, ping health check and Zod environment validation.
+- Express startup/shutdown, security/CORS/error middleware, health/readiness
+  endpoints, cookie authentication, ownership-scoped services and deployments.
+- SSRF-resistant health URL checks, bounded monitoring scheduler, HealthCheck
+  history, three-failure incident opening and two-success automatic recovery.
+- Manual/automatic incident workflows, investigation notes, 24-hour
+  deployment context and owner-scoped statistics.
 
-The backend app remains importable without starting the listener or connecting
-to MongoDB. The server validates configuration, connects to MongoDB, starts the
-API and monitoring scheduler, and handles SIGINT/SIGTERM shutdown.
+## Demo and frontend worktree
 
-## Verification
+- `demo-app/` contains a dependency-free loopback HTTP service, healthy and
+  unhealthy modes, Node tests and a package lockfile.
+- `client/` contains the React/Vite dashboard, credentialed API client,
+  authentication, services/deployments/incidents pages, Vitest tests and a
+  Playwright workflow.
+- README was updated for local setup and demonstration steps. Architecture
+  documentation still needs review against the local demo/frontend additions.
+- The `.env` file is ignored and not tracked. It contains local settings and a
+  generated secret; never print or commit it.
 
-Most recent backend verification, run from `server/`:
+## Verification already observed
 
-- `npm test` — 11 test files, 50 tests passed.
-- `npm run lint` — passed.
-- `npm run format:check` — passed.
-- `npm audit` — zero vulnerabilities.
+- Backend: 11 files, 50 tests passed; lint, format check and npm audit passed.
+- Frontend: 3 Vitest tests passed, production build passed, lint/format and
+  audit passed. One Playwright workflow passed after correcting the API host
+  from `127.0.0.1` to `localhost`.
+- Demo: 3 Node tests passed; a separate unhealthy-mode run returned HTTP 503.
+- Compose configuration, MongoDB ping and isolated temporary CRUD passed.
+- Health/readiness returned 200; an unknown API route returned structured 404.
 
-The integration suites use guarded, local-only MongoDB databases suffixed
-`_test`; they do not depend on Atlas or mutate development collections. The
-monitoring tests inject health-check outcomes and verify failure/recovery,
-manual incident behavior, scheduler bounds, deployment time-window
-boundaries, owner scoping, and service deletion cleanup.
+These results predate the latest incident-note author-population change.
+That backend change and its updated expectation have not been retested. The
+last attempted `demo-app` lockfile/test command was interrupted; the lockfile
+is present, but that invocation produced no test result. Demo formatting and
+the expanded frontend lint command also need rechecking.
 
-Earlier Phase 0–3 verification also confirmed Compose configuration and
-MongoDB ping/temporary CRUD. A pre-existing process owned port 4000; it was
-preserved. The local demo process and browser workflow are not yet implemented.
+Monitoring state/recovery tests used injected check outcomes; an automatic
+incident was not observed live from the demo scheduler. Tests use isolated
+`_test` databases. The pre-existing process on port 4000 was preserved; avoid
+starting a second default-port server until that port is free.
 
-## Commits
+## Uncommitted work
 
-- `5b5e1ec` — backend infrastructure foundation
-- `376c7cf` — cookie-based authentication
-- `4064396` — authentication documentation checkpoint
-- `46c93ba` — owner-scoped service management
-- `d28e109` — deployment history
+- Modified: `.gitignore`, `README.md`, this checkpoint, incident
+  controller/service and `server/tests/incidents.test.js`.
+- Untracked: `client/` and `demo-app/`, including their package lockfiles.
+- No `.env` file is staged or tracked.
 
-Phase 0–3 commits were pushed to `origin/feature/backend-setup`. The current
-monitoring and incident milestone is verified but not yet committed.
-GitHub CLI is not authenticated in this environment, so no PR has been
-created or updated.
+## Resume checklist
 
-## Remaining work
+1. Review the uncommitted diff and this checkpoint.
+2. Verify dependency manifests/lockfiles and run the pending formatting,
+   lint, backend, frontend, demo and Playwright checks.
+3. Exercise the live demo scheduler through automatic incident creation and
+   recovery; do not claim this is verified yet.
+4. Add CI, update architecture documentation, then commit/push reviewed work.
+5. Create or update a draft PR only after GitHub authentication is available.
 
-1. Commit and push the verified monitoring/incident milestone.
-2. Implement and verify the isolated local demo service.
-3. Implement the React frontend and user workflows.
-4. Add browser-level tests and CI.
-5. Update setup and architecture documentation after the frontend is in place.
-6. Run a complete local end-to-end workflow and refresh this checkpoint.
-
-## Project safety and environment
-
-- Root `.env` contains local settings and a fresh random JWT secret. It is
-  ignored by Git; never expose or commit it.
-- Local MongoDB URI is `mongodb://127.0.0.1:27017/deploytrace`.
-- Tests may clear only their named test databases/collections.
-- Keep the existing MongoDB volume and unrelated local processes intact.
-- `docs/code0-experience.md` is preserved; do not claim Code0 activity that
-  did not occur.
+`docs/code0-experience.md` is preserved. Do not claim Code0 activity that did
+not occur.

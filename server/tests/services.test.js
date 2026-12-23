@@ -10,6 +10,7 @@ import {
 import request from 'supertest';
 import mongoose from 'mongoose';
 import { createApp } from '../src/app.js';
+import Deployment from '../src/models/Deployment.js';
 import HealthCheck from '../src/models/HealthCheck.js';
 import Service from '../src/models/Service.js';
 import User from '../src/models/User.js';
@@ -60,7 +61,7 @@ function createCookie(user) {
 
 beforeAll(() => connectToTestDatabase('deploytrace_services_test'));
 beforeEach(async () => {
-  await clearTestCollections(User, Service, HealthCheck);
+  await clearTestCollections(User, Service, HealthCheck, Deployment);
   owner = await User.create({
     name: 'Service Owner',
     email: 'owner@example.test',
@@ -230,6 +231,11 @@ describe('service management', () => {
       responseMs: 40,
       error: 'HTTP_503',
     });
+    await Deployment.create({
+      serviceId: service._id,
+      deployedBy: owner._id,
+      version: 'v1',
+    });
 
     const checks = await request(app)
       .get(`/api/services/${service._id}/checks`)
@@ -248,6 +254,7 @@ describe('service management', () => {
     expect(await HealthCheck.countDocuments({ serviceId: service._id })).toBe(
       0,
     );
+    expect(await Deployment.countDocuments({ serviceId: service._id })).toBe(0);
     expect(await Service.exists({ _id: service._id })).toBeNull();
   });
 });

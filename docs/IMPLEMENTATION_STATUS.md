@@ -9,8 +9,8 @@ preserve the existing Code0 experience record without inventing activities.
 ## Branch and current phase
 
 - Branch: `feature/backend-setup`
-- Current phase: Phase 2 service management verified; next is Phase 3
-  deployment history.
+- Current phase: Phase 3 deployment history implemented and verified; next is
+  Phase 4 monitoring and incident behavior.
 - MongoDB Compose service: `deploytrace-mongodb-1` (`mongo:8.0`), healthy on
   `127.0.0.1:27017`.
 
@@ -48,12 +48,16 @@ preserve the existing Code0 experience record without inventing activities.
   IPv4/IPv6 special-range blocking, DNS answer-set validation, IP-pinned
   requests, no redirects, bounded DNS/HTTP timeouts, response-body discard,
   and the exact loopback demo endpoint exception.
+- Added the Deployment model and authenticated per-service create/list
+  endpoints, commit/version/message validation, server-time defaults,
+  future-time rejection, newest-first bounded pagination, and service-delete
+  cleanup for deployments and health checks.
 
 ## Verification
 
 Run from `server/`:
 
-- `npm test` — 5 files, 29 tests passed.
+- `npm test` — 6 files, 33 tests passed.
 - `npm run lint` — passed.
 - `npm run format:check` — passed.
 - `npm audit` — zero vulnerabilities after the Vitest upgrade.
@@ -67,21 +71,19 @@ Run from repository root:
 
 The API endpoints were checked with `curl.exe` against localhost. A Node
 process already owned port 4000 before the endpoint checks; it was not stopped.
-Authentication tests use `deploytrace_auth_test`; service tests use
-`deploytrace_services_test`. Both are local-only guarded test databases and
-clear only their dedicated collections. Service and SSRF tests use injected
-DNS answers; a redirect test uses an ephemeral loopback listener allowed only
-through the exact configured demo exception.
+Authentication, service and deployment tests use isolated local-only guarded
+databases and clear only their dedicated collections. Service and SSRF tests
+use injected DNS answers; a redirect test uses an ephemeral loopback listener
+allowed only through the exact configured demo exception.
 
 ## Pending work
 
-1. Commit and push verified Phase 2 changes.
-2. Implement deployment history.
-3. Implement monitoring scheduler, state transitions,
+1. Commit and push verified Phase 3 changes.
+2. Implement monitoring scheduler, state transitions,
    automatic/manual incidents, correlation and dashboard statistics.
-4. Implement isolated local demo service.
-5. Implement React frontend and tests.
-6. Add CI, complete documentation, run the end-to-end workflow, and update
+3. Implement isolated local demo service.
+4. Implement React frontend and tests.
+5. Add CI, complete documentation, run the end-to-end workflow, and update
    this checkpoint after each phase.
 
 ## Files changed
@@ -100,13 +102,16 @@ routes, authentication/CSRF/body-validation middleware, and guarded auth tests.
 Phase 2 adds Service and HealthCheck models, service validators/controller/
 service/routes, SSRF-safe URL utilities, and guarded ownership/SSRF tests.
 
+Phase 3 adds the Deployment model, deployment validators/controller/routes,
+service deletion cleanup and guarded deployment tests.
+
 ## Failures and limitations
 
 - Initial Prettier check failed on new backend files; formatting was applied
   and the check then passed.
 - Authentication and service/SSRF implementations and tests pass.
-- Deployments, monitoring scheduler, incidents, statistics, demo process and
-  frontend are not implemented yet.
+- Monitoring scheduler, automatic/manual incidents, correlation, statistics,
+  demo process and frontend are not implemented yet.
 - No PR is currently listed. Do not claim a PR or CI result until verified.
 
 ## Latest commits and next operation
@@ -114,9 +119,9 @@ service/routes, SSRF-safe URL utilities, and guarded ownership/SSRF tests.
 - `5b5e1ec feat: establish DeployTrace backend foundation`
 - `376c7cf feat: add cookie-based authentication`
 - `4064396 docs: checkpoint authentication milestone`
-- These Phase 1 commits are pushed. Phase 2 changes are not yet committed.
-- Next operation: commit and push Phase 2, then implement Phase 3 deployment
-  history.
+- `46c93ba feat: add secure owner-scoped service management`
+- Phase 1 and 2 commits are pushed. Phase 3 changes are not yet committed.
+- Next operation: commit and push Phase 3, then implement monitoring.
 
 ## Environment assumptions and decisions
 

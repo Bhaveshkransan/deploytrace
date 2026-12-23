@@ -35,6 +35,12 @@ module, validated with Zod, and excluded from Git.
   configured loopback demo endpoint while local demo mode is enabled.
 - `HealthCheck` records are indexed by service and check time and expire after
   seven days. The scheduler that produces these records is not yet implemented.
+- `Deployment` records belong to a service and authenticated user, validate
+  optional commit metadata and reject future timestamps. Service deployment
+  queries are owner-scoped, bounded and newest-first.
+- Deleting a service removes its current health-check and deployment history
+  before deleting the service record. The implementation uses standalone
+  MongoDB-compatible operations rather than transactions.
 - `tests/` contains Vitest/Supertest tests. Authentication and service tests
   use guarded, local-only test databases; health/readiness tests inject
   database outcomes.
@@ -44,7 +50,7 @@ module, validated with Zod, and excluded from Git.
 The following components are not implemented yet:
 
 - React frontend
-- Deployment and Incident persistence models
+- Incident persistence model
 - Service health-check scheduling and incident detection
 - Deployment history and 24-hour incident/deployment context
 

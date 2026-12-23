@@ -13,10 +13,12 @@ import {
   createServiceSchema,
   updateServiceSchema,
 } from '../validators/services.js';
+import deploymentRoutes from './deployments.js';
 
 const router = Router();
 
 router.use(requireAuthentication);
+router.use('/:serviceId/deployments', deploymentRoutes);
 router.get('/', listServices);
 router.post('/', validateBody(createServiceSchema), createServiceController);
 router.get('/:id/checks', listServiceChecks);

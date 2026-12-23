@@ -63,25 +63,26 @@ npm run format:check
 - `GET/POST /api/services`, `GET/PATCH/DELETE /api/services/:id`, and
   `GET /api/services/:id/checks` manage authenticated, owner-scoped services.
   Lists are paginated and capped.
+- `GET/POST /api/services/:id/deployments` records and lists manually
+  documented deployments. Newest deployments are returned first; supplied
+  deployment times cannot be in the future.
 
 ## Implemented and planned
 
 Implemented: local MongoDB Compose configuration, validated environment
 configuration, Express security/CORS/error middleware, startup and graceful
-shutdown, health/readiness endpoints, and cookie-based registration, login,
-logout, and current-user APIs. Passwords are bcrypt-hashed, sessions use
-signed HTTP-only cookies, and unsafe requests are restricted to the configured
-frontend origin. Authenticated users can create, list, update, inspect and
-delete monitored services; service history and counters start in `unknown`
-state until the monitoring scheduler is implemented. Health URL validation
-blocks non-public, reserved and private destinations; the only private
-exception is an exact loopback demo URL when `ENABLE_LOCAL_DEMO=true` and
-`LOCAL_DEMO_HEALTH_URL` explicitly matches it.
+shutdown, health/readiness endpoints, cookie-based authentication, and
+authenticated owner-scoped service and deployment APIs. Passwords are
+bcrypt-hashed, sessions use signed HTTP-only cookies, and unsafe requests are
+restricted to the configured frontend origin. Service history and counters
+start in `unknown` state until the monitoring scheduler is implemented. Health
+URL validation blocks non-public, reserved and private destinations; the only
+private exception is an exact loopback demo URL when
+`ENABLE_LOCAL_DEMO=true` and `LOCAL_DEMO_HEALTH_URL` explicitly matches it.
 
-Planned: deployment APIs, scheduled health checks and automatic incident
-detection/recovery, 24-hour deployment correlation, incident workflows, the
-local demo process and frontend. Service readiness is not yet monitored
-automatically.
+Planned: scheduled health checks and automatic incident detection/recovery,
+24-hour deployment correlation, incident workflows, the local demo process
+and frontend. Service readiness is not yet monitored automatically.
 
 See [architecture](docs/architecture.md) and
 [Code0 Development Experience](docs/code0-experience.md).

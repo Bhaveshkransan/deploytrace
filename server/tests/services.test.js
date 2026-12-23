@@ -12,6 +12,7 @@ import mongoose from 'mongoose';
 import { createApp } from '../src/app.js';
 import Deployment from '../src/models/Deployment.js';
 import HealthCheck from '../src/models/HealthCheck.js';
+import Incident from '../src/models/Incident.js';
 import Service from '../src/models/Service.js';
 import User from '../src/models/User.js';
 import { createSessionToken } from '../src/services/authService.js';
@@ -61,7 +62,7 @@ function createCookie(user) {
 
 beforeAll(() => connectToTestDatabase('deploytrace_services_test'));
 beforeEach(async () => {
-  await clearTestCollections(User, Service, HealthCheck, Deployment);
+  await clearTestCollections(User, Service, HealthCheck, Deployment, Incident);
   owner = await User.create({
     name: 'Service Owner',
     email: 'owner@example.test',
@@ -236,6 +237,13 @@ describe('service management', () => {
       deployedBy: owner._id,
       version: 'v1',
     });
+    await Incident.create({
+      serviceId: service._id,
+      title: 'Active test incident',
+      source: 'manual',
+      status: 'open',
+      isActive: true,
+    });
 
     const checks = await request(app)
       .get(`/api/services/${service._id}/checks`)
@@ -255,6 +263,7 @@ describe('service management', () => {
       0,
     );
     expect(await Deployment.countDocuments({ serviceId: service._id })).toBe(0);
+    expect(await Incident.countDocuments({ serviceId: service._id })).toBe(0);
     expect(await Service.exists({ _id: service._id })).toBeNull();
   });
 });

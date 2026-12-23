@@ -34,13 +34,23 @@ module, validated with Zod, and excluded from Git.
   discard response bodies. The sole private-network exception is the exact
   configured loopback demo endpoint while local demo mode is enabled.
 - `HealthCheck` records are indexed by service and check time and expire after
-  seven days. The scheduler that produces these records is not yet implemented.
+  seven days. A bounded-concurrency scheduler runs sequential rounds, records
+  checks, and stops cleanly during server shutdown.
+- Monitoring marks the first two consecutive failures as `failing`, marks a
+  service `down` on the third, and opens an automatic incident at that point.
+  Two consecutive successful checks are required to resolve an automatic
+  incident. Manual incidents remain active until explicitly resolved.
 - `Deployment` records belong to a service and authenticated user, validate
   optional commit metadata and reject future timestamps. Service deployment
   queries are owner-scoped, bounded and newest-first.
-- Deleting a service removes its current health-check and deployment history
-  before deleting the service record. The implementation uses standalone
-  MongoDB-compatible operations rather than transactions.
+- `Incident` records support owner-scoped filtering, status transitions,
+  investigation notes, and active-incident uniqueness per service. Incident
+  detail includes deployments from the 24 hours before the incident's first
+  failure; this provides correlation context, not causal proof. `/api/stats`
+  aggregates only the authenticated user's services and records.
+- Deleting a service removes its health-check, deployment, and incident
+  history before deleting the service record. The implementation uses
+  standalone MongoDB-compatible operations rather than transactions.
 - `tests/` contains Vitest/Supertest tests. Authentication and service tests
   use guarded, local-only test databases; health/readiness tests inject
   database outcomes.
@@ -49,11 +59,11 @@ module, validated with Zod, and excluded from Git.
 
 The following components are not implemented yet:
 
+- Isolated local demo service
 - React frontend
-- Incident persistence model
-- Service health-check scheduling and incident detection
-- Deployment history and 24-hour incident/deployment context
+- Browser-level end-to-end workflow tests
+- Continuous integration workflows
 
-Planned monitoring behavior is to create an incident after repeated failed
-checks and resolve it after successful checks. Deployment timing will provide
-investigation context, not establish causation.
+The API and backend tests cover monitoring, incident workflows, deployment
+context, and statistics. The interactive web application and demo service are
+still planned.

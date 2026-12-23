@@ -4,9 +4,11 @@ import mongoose from 'mongoose';
 import app from './app.js';
 import { connectToDatabase } from './config/database.js';
 import { parseEnvironment } from './config/env.js';
+import { startMonitoringScheduler } from './jobs/monitoringScheduler.js';
 
 export async function startServer() {
   let server;
+  let monitoringScheduler;
 
   try {
     const config = parseEnvironment();
@@ -19,6 +21,11 @@ export async function startServer() {
     });
 
     console.info(`DeployTrace API listening on port ${config.PORT}.`);
+    if (config.ENABLE_MONITORING && config.NODE_ENV !== 'test') {
+      monitoringScheduler = startMonitoringScheduler({
+        intervalMs: config.MONITORING_INTERVAL_MS,
+      });
+    }
 
     let shuttingDown = false;
     const shutdown = (signal) => {
@@ -30,6 +37,12 @@ export async function startServer() {
       forceClose.unref();
       server.close(async (error) => {
         clearTimeout(forceClose);
+        try {
+          await monitoringScheduler?.stop();
+        } catch {
+          console.error('Monitoring scheduler shutdown failed.');
+          process.exitCode = 1;
+        }
         try {
           await mongoose.disconnect();
         } catch {
@@ -50,6 +63,9 @@ export async function startServer() {
     console.error(
       'DeployTrace API startup failed. Check environment configuration and MongoDB availability.',
     );
+    if (server) {
+      await new Promise((resolveClose) => server.close(resolveClose));
+    }
     try {
       await mongoose.disconnect();
     } catch {

@@ -37,6 +37,28 @@ export const environmentSchema = z.object({
     .transform((value) => value === 'true')
     .default('false'),
   LOCAL_DEMO_HEALTH_URL: z.string().url().optional(),
+  ENABLE_MONITORING: z
+    .enum(['true', 'false'])
+    .transform((value) => value === 'true')
+    .default('true'),
+  MONITORING_INTERVAL_MS: z
+    .string()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .pipe(z.number().int().min(1000).max(86400000))
+    .default('30000'),
+  MONITORING_TIMEOUT_MS: z
+    .string()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .pipe(z.number().int().min(100).max(30000))
+    .default('5000'),
+  MONITORING_CONCURRENCY: z
+    .string()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .pipe(z.number().int().min(1).max(25))
+    .default('5'),
 });
 
 export function parseEnvironment(environment = process.env) {

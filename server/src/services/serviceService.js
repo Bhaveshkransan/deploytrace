@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Deployment from '../models/Deployment.js';
 import HealthCheck from '../models/HealthCheck.js';
+import Incident from '../models/Incident.js';
 import Service from '../models/Service.js';
 import { HealthUrlError, resolveSafeHealthUrl } from '../utils/ssrf.js';
 
@@ -99,6 +100,7 @@ export async function deleteService(service) {
   await Promise.all([
     Deployment.deleteMany({ serviceId: service._id }),
     HealthCheck.deleteMany({ serviceId: service._id }),
+    Incident.deleteMany({ serviceId: service._id }),
   ]);
   await service.deleteOne();
 }

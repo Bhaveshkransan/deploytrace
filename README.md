@@ -1,8 +1,8 @@
 # DeployTrace
 
 DeployTrace is a service monitoring and incident investigation application.
-The current implementation includes local infrastructure, the API foundation,
-and cookie-based user authentication.
+The current implementation includes local infrastructure, a secure API,
+scheduled health monitoring, incident workflows, and deployment history.
 
 ## Prerequisites
 
@@ -66,23 +66,33 @@ npm run format:check
 - `GET/POST /api/services/:id/deployments` records and lists manually
   documented deployments. Newest deployments are returned first; supplied
   deployment times cannot be in the future.
+- `GET /api/incidents`, `POST /api/incidents`,
+  `GET/PATCH /api/incidents/:id`, and
+  `POST /api/incidents/:id/notes` provide owner-scoped incident investigation.
+  Automatic incidents open after three consecutive failed checks and resolve
+  after two consecutive successful checks. Manual incidents are never
+  auto-resolved.
+- `GET /api/stats` returns owner-scoped service, incident, deployment, and
+  average resolution statistics.
+- Incident details include deployments from the 24 hours before the first
+  recorded failure. This timing is investigation context, not proof that a
+  deployment caused an outage.
 
 ## Implemented and planned
 
-Implemented: local MongoDB Compose configuration, validated environment
-configuration, Express security/CORS/error middleware, startup and graceful
-shutdown, health/readiness endpoints, cookie-based authentication, and
-authenticated owner-scoped service and deployment APIs. Passwords are
-bcrypt-hashed, sessions use signed HTTP-only cookies, and unsafe requests are
-restricted to the configured frontend origin. Service history and counters
-start in `unknown` state until the monitoring scheduler is implemented. Health
-URL validation blocks non-public, reserved and private destinations; the only
+Implemented: local MongoDB Compose configuration; validated environment;
+Express security, CORS, error middleware, graceful startup and shutdown;
+health/readiness endpoints; cookie-based authentication; owner-scoped service,
+deployment, incident, and statistics APIs; and scheduled health checks.
+Passwords are bcrypt-hashed, sessions use signed HTTP-only cookies, and unsafe
+requests are restricted to the configured frontend origin. Health URL
+validation blocks non-public, reserved, and private destinations; the only
 private exception is an exact loopback demo URL when
 `ENABLE_LOCAL_DEMO=true` and `LOCAL_DEMO_HEALTH_URL` explicitly matches it.
 
-Planned: scheduled health checks and automatic incident detection/recovery,
-24-hour deployment correlation, incident workflows, the local demo process
-and frontend. Service readiness is not yet monitored automatically.
+Planned: isolated local demo service, React frontend, browser-level workflow
+tests, and continuous integration. The API is implemented and tested; the
+interactive web application is not yet available.
 
 See [architecture](docs/architecture.md) and
 [Code0 Development Experience](docs/code0-experience.md).

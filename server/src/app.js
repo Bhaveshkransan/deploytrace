@@ -8,6 +8,7 @@ import authRoutes from './routes/auth.js';
 import { csrfProtection } from './middleware/csrfProtection.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { requestLogger } from './middleware/requestLogger.js';
+import incidentRoutes from './routes/incidents.js';
 import healthRoutes from './routes/health.js';
 import serviceRoutes from './routes/services.js';
 
@@ -28,6 +29,7 @@ export function createApp({
   app.use('/api', healthRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/services', serviceRoutes);
+  app.use('/api', incidentRoutes);
   app.use(notFoundHandler);
   app.use(errorHandler);
 

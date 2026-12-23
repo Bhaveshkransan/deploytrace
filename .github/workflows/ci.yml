@@ -1,0 +1,115 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - feature/**
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mongodb:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'quit(db.adminCommand(\"ping\").ok ? 0 : 1)'"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+          --health-start-period 10s
+    env:
+      NODE_ENV: test
+      PORT: 4000
+      MONGODB_URI: mongodb://127.0.0.1:27017/deploytrace_ci
+      JWT_SECRET: ci-only-secret-not-for-production-0123456789
+      CLIENT_URL: http://localhost:5173
+      ALLOW_PRIVATE_URLS: 'false'
+      ENABLE_LOCAL_DEMO: 'false'
+      LOCAL_DEMO_HEALTH_URL: http://127.0.0.1:5001/health
+      ENABLE_MONITORING: 'false'
+      MONITORING_INTERVAL_MS: 30000
+      MONITORING_TIMEOUT_MS: 5000
+      MONITORING_CONCURRENCY: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Install dependencies
+        working-directory: server
+        run: npm ci
+      - name: Run backend tests
+        working-directory: server
+        run: npm test
+      - name: Lint backend
+        working-directory: server
+        run: npm run lint
+      - name: Check backend formatting
+        working-directory: server
+        run: npm run format:check
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - name: Install dependencies
+        working-directory: client
+        run: npm ci
+      - name: Run frontend unit tests
+        working-directory: client
+        run: npm test
+      - name: Lint frontend
+        working-directory: client
+        run: npm run lint
+      - name: Check frontend formatting
+        working-directory: client
+        run: npm run format:check
+      - name: Build frontend
+        working-directory: client
+        run: npm run build
+
+  demo:
+    name: Demo service
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: demo-app/package-lock.json
+      - name: Install dependencies
+        working-directory: demo-app
+        run: npm ci
+      - name: Run demo service tests
+        working-directory: demo-app
+        run: npm test

@@ -1,31 +1,74 @@
 # DeployTrace
 
-DeployTrace is a self-hostable service-monitoring and incident-investigation
-application. It periodically checks registered HTTP health endpoints, records
-their history, creates incidents when checks fail, and presents operational
-context in a React dashboard.
+DeployTrace is a self-hostable monitoring and incident-investigation workspace
+for small teams. It checks registered HTTP health endpoints, tracks service
+health history, creates incidents during sustained outages, and provides a
+clear operational context for incident review.
 
-## The problem and solution
+![DeployTrace dashboard](docs/screenshots/dashboard.png)
 
-Small teams often notice service failures through user reports and have to
-manually piece together health history, incident notes, and recent releases.
-DeployTrace provides a single local-first workspace to monitor endpoints,
-track service-specific incidents, and compare incidents with manually recorded
-deployments. Deployment timing is investigative context, not evidence of
-causation.
+## Problem and solution
 
-## Implemented features
+Service failures are often detected after users report them, while health
+history, investigation notes, and deployment records remain scattered across
+different tools. DeployTrace centralizes service monitoring and incident
+management in one dashboard. Teams can record deployments, investigate
+incidents, and correlate recent deployment timing with outages. This timing is
+explicitly presented as investigative context, not proof of causation.
+
+## Core features
 
 - Account registration and login with cookie-based sessions.
 - Owner-scoped service, health-check, deployment, incident, and statistics
   APIs, surfaced through a React dashboard.
 - Configurable periodic health checks with response time and status history.
-- Automatic incidents after repeated check failures, plus manual incident
+- Automatic incidents after repeated failures, plus manual incident
   creation, investigation notes, and explicit status changes.
 - Recent deployment context on incident details.
 - Local MongoDB setup and a configurable demo health endpoint.
 - API liveness/readiness endpoints and a bounded-concurrency monitoring
   scheduler.
+
+## Interface walkthrough
+
+<details>
+<summary><strong>Services and monitoring</strong></summary>
+
+The service workspace displays registered environments and supports service
+management.
+
+![Services and environments](docs/screenshots/services-environments.png)
+
+The monitoring view shows endpoint status, health history, and service-level
+operational state.
+
+![Service monitoring](docs/screenshots/service-monitoring.png)
+
+</details>
+
+<details>
+<summary><strong>Outage and incident workflow</strong></summary>
+
+When repeated health checks fail, DeployTrace marks the service as down and
+opens an automatic incident.
+
+![Service outage](docs/screenshots/service-outage.png)
+
+The incident timeline records status and investigation activity chronologically.
+
+![Incident timeline](docs/screenshots/incident-timeline.png)
+
+Incident details bring together status, investigation notes, and nearby
+deployment context.
+
+![Incident investigation](docs/screenshots/incident-investigation.png)
+
+After sustained recovery, DeployTrace resolves the automatic incident and
+restores the service to a healthy state.
+
+![Incident resolved](docs/screenshots/incident-resolved.png)
+
+</details>
 
 ## Technology
 
@@ -294,16 +337,21 @@ npm ci
 npm test
 ```
 
-Backend integration tests use separate databases named for each test suite and
-refuse non-local MongoDB hosts. The GitHub Actions backend job uses a MongoDB
-8.0 service with a readiness health check. Backend, frontend, and demo jobs
-install only their committed lockfile dependencies.
+The previously verified results are:
 
-Previously reported verification, before this documentation/CI maintenance:
-backend 50/50 tests, frontend 3/3 tests, and demo 3/3 tests passed; backend and
-frontend lint/format checks, frontend production build, and a Playwright
-workflow passed. Those checks were not rerun for this maintenance. No remote
-CI execution is claimed here.
+- Backend: 50 tests passed.
+- Frontend: 3 tests passed.
+- Demo: 3 tests passed.
+- Browser workflow: 1 previously passed.
+- Frontend production build passed.
+- Live automatic outage and recovery demonstrated.
+- GitHub Actions passed on commit `95f88b0`.
+- PR #1 passed all six checks.
+
+These results were not rerun as part of this documentation cleanup. Backend
+integration tests use separate databases named for each test suite and refuse
+non-local MongoDB hosts. The GitHub Actions backend job uses a MongoDB 8.0
+service with a readiness health check.
 
 ## Security considerations
 
@@ -333,5 +381,30 @@ CI execution is claimed here.
   operational analytics, and workspace roles after the core requirements are
   defined.
 
-For the recorded Code0 experience, see
+## Code0 experience
+
+Code0 was used for four genuine development activities:
+
+1. **Express initialization debugging:** Code0 suggested separating application
+   configuration from server startup and checking ES module exports. This was
+   independently confirmed by inspecting `server/src/app.js` and
+   `server/src/server.js`, and by a successful backend health request.
+2. **Monitoring and recovery review:** Code0 suggested checking consecutive
+   failure counters, duplicate incidents, and sustained recovery. Source
+   inspection and a live demo verified automatic incident creation and
+   resolution without duplicate incidents.
+3. **Authentication and authorization review:** Code0 suggested reviewing
+   cookie sessions, request validation, and owner-scoped database queries.
+   Inspection of the middleware and service methods verified explicit
+   ownership checks and identifier validation.
+4. **Deployment-correlation review:** Code0 suggested reviewing the 24-hour
+   window, service restriction, inclusive boundaries, and ordering. Inspection
+   of the implementation and an existing correlation test, plus a manual
+   simulation, confirmed that deployment timing is shown only as context.
+
+Full details, limitations, and verification notes are recorded in
 [docs/code0-experience.md](docs/code0-experience.md).
+
+GitHub Copilot and ChatGPT were also used for development, troubleshooting,
+and documentation assistance. Code0 recommendations were not accepted without
+independent source review and verification.

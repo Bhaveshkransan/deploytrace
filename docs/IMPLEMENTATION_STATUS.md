@@ -9,7 +9,8 @@ preserve the existing Code0 experience record without inventing activities.
 ## Branch and current phase
 
 - Branch: `feature/backend-setup`
-- Current phase: Phase 0 verified; next is Phase 1 authentication.
+- Current phase: Phase 1 authentication verified; next is Phase 2 service
+  management.
 - MongoDB Compose service: `deploytrace-mongodb-1` (`mongo:8.0`), healthy on
   `127.0.0.1:27017`.
 
@@ -28,14 +29,24 @@ preserve the existing Code0 experience record without inventing activities.
   `/api/ready`, and structured HTTP 404 for `/api/nonexistent`.
 - MongoDB ping and isolated temporary collection create/read/delete/drop
   verification passed. No verification data was retained.
+- Phase 0 was committed as `5b5e1ec` and pushed to `origin/feature/backend-setup`.
+- Added User persistence, normalized unique email, Zod registration/login
+  validation, bcrypt password hashing, signed seven-day HTTP-only JWT cookie
+  sessions, authentication middleware, login rate limiting, and configured
+  Origin checks for state-changing requests.
+- Authentication tests are guarded to use only the local `deploytrace_test`
+  database and clear only its User collection.
+- Upgraded Vitest after the dependency audit found vulnerable test-runner
+  dependencies.
 
 ## Verification
 
 Run from `server/`:
 
-- `npm test` — 2 files, 8 tests passed.
+- `npm test` — 3 files, 15 tests passed (8 foundation, 7 authentication).
 - `npm run lint` — passed.
 - `npm run format:check` — passed.
+- `npm audit` — zero vulnerabilities after the Vitest upgrade.
 
 Run from repository root:
 
@@ -46,17 +57,19 @@ Run from repository root:
 
 The API endpoints were checked with `curl.exe` against localhost. A Node
 process already owned port 4000 before the endpoint checks; it was not stopped.
+Authentication tests exercised registration, normalized/duplicate email,
+invalid input, login failures, HTTP-only cookies, `/me`, logout and rejection
+of a missing request origin.
 
 ## Pending work
 
-1. Commit and push verified Phase 0 changes.
-2. Implement authentication, user model, secure cookie sessions and tests.
-3. Implement owned services and SSRF-safe health URL validation.
-4. Implement deployment history, monitoring scheduler, state transitions,
+1. Commit and push verified Phase 1 changes.
+2. Implement owned services and SSRF-safe health URL validation.
+3. Implement deployment history, monitoring scheduler, state transitions,
    automatic/manual incidents, correlation and dashboard statistics.
-5. Implement isolated local demo service.
-6. Implement React frontend and tests.
-7. Add CI, complete documentation, run the end-to-end workflow, and update
+4. Implement isolated local demo service.
+5. Implement React frontend and tests.
+6. Add CI, complete documentation, run the end-to-end workflow, and update
    this checkpoint after each phase.
 
 ## Files changed in Phase 0
@@ -69,18 +82,23 @@ Backend: `server/package.json`, `server/package-lock.json`,
 `server/src/server.js`, `server/src/config/`, `server/src/middleware/`,
 `server/src/routes/`, and `server/tests/`.
 
+Phase 1 adds `server/src/models/User.js`, auth validators/services/controllers/
+routes, authentication/CSRF/body-validation middleware, and guarded auth tests.
+
 ## Failures and limitations
 
 - Initial Prettier check failed on new backend files; formatting was applied
   and the check then passed.
-- Authentication and all later assessment features are not implemented yet.
-- No PR is currently listed. Do not claim a push or CI result until verified.
+- Authentication implementation and tests pass.
+- Service management and all later assessment features are not implemented.
+- No PR is currently listed. Do not claim a PR or CI result until verified.
 
 ## Latest commits and next operation
 
-- Latest existing commit: `52797fe docs: summarize DeployTrace in README`.
-- Next operation: review and commit the Phase 0 files on
-  `feature/backend-setup`, then proceed with authentication.
+- Latest known commit: `5b5e1ec feat: establish DeployTrace backend foundation`
+  (pushed); Phase 1 changes are not yet committed.
+- Next operation: review, commit and push Phase 1 on
+  `feature/backend-setup`, then implement Phase 2 services.
 
 ## Environment assumptions and decisions
 

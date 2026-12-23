@@ -1,8 +1,8 @@
 # DeployTrace
 
 DeployTrace is a service monitoring and incident investigation application.
-This repository is currently completing Phase 0: local infrastructure and the
-backend foundation.
+The current implementation includes local infrastructure, the API foundation,
+and cookie-based user authentication.
 
 ## Prerequisites
 
@@ -61,12 +61,14 @@ npm run format:check
 
 Implemented: local MongoDB Compose configuration, validated environment
 configuration, Express security/CORS/error middleware, startup and graceful
-shutdown, health/readiness endpoints, and isolated backend tests.
+shutdown, health/readiness endpoints, and cookie-based registration, login,
+logout, and current-user APIs. Passwords are bcrypt-hashed, sessions use
+signed HTTP-only cookies, and unsafe requests are restricted to the configured
+frontend origin.
 
-Planned: user authentication, service registration and monitoring, scheduled
-health checks, deployment and incident APIs, 24-hour deployment correlation,
-and frontend workflows. The current health/readiness checks do not monitor any
-registered services.
+Planned: service registration and monitoring, scheduled health checks,
+deployment and incident APIs, 24-hour deployment correlation, and frontend
+workflows. The health/readiness checks do not yet monitor registered services.
 
 See [architecture](docs/architecture.md) and
 [Code0 Development Experience](docs/code0-experience.md).

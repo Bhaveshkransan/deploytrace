@@ -1,6 +1,6 @@
 # DeployTrace Architecture
 
-## Current Phase 0 implementation
+## Current implementation
 
 DeployTrace currently consists of an Express API in `server/` and a local
 MongoDB 8.0 service defined by the repository-root `compose.yaml`. The
@@ -19,15 +19,22 @@ module, validated with Zod, and excluded from Git.
   readiness ping.
 - `GET /api/health` reports API process health. `GET /api/ready` verifies the
   MongoDB connection and ping.
-- `tests/` contains Vitest/Supertest tests that inject readiness outcomes and
-  do not rely on an external database.
+- Authentication routes support registration, login, logout and the current
+  user. Passwords are stored as bcrypt hashes; JWT sessions are signed and
+  carried in HTTP-only, seven-day cookies. CORS allows the configured client
+  origin with credentials, and unsafe API requests require that origin.
+- `User` records have a normalized unique email and exclude password hashes
+  from default queries and API responses.
+- `tests/` contains Vitest/Supertest tests. Authentication tests use only the
+  guarded local `deploytrace_test` database; health and readiness tests inject
+  database outcomes.
 
 ## Planned capabilities
 
 The following components are not implemented yet:
 
-- React frontend and authentication
-- User, Service, Deployment, Incident, and HealthCheck persistence models
+- React frontend
+- Service, Deployment, Incident, and HealthCheck persistence models
 - Service health-check scheduling and incident detection
 - Deployment history and 24-hour incident/deployment context
 
